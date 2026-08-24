@@ -22,11 +22,12 @@ const PREVIEW_MAX = 40
 const CSS = `
 .dchj-root{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .dchj-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;background:color-mix(in srgb, var(--dsw-alias-bg-base,#1e1e1e) 55%, transparent);border:none;border-radius:16px;box-shadow:none;pointer-events:auto}
-.dchj-more{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .12s ease,color .12s ease}
-.dchj-more:hover{background:#333;color:#fff}
-.dchj-more:disabled{opacity:.4;cursor:default}
-.dchj-mode{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-top:2px;transition:background .12s ease,color .12s ease}
-.dchj-mode:hover{background:#333;color:#fff}
+.dchj-sep{width:12px;height:1px;border:none;background:color-mix(in srgb, var(--dsw-alias-label-secondary,#9aa0a6) 28%, transparent);margin:5px 0 3px}
+.dchj-more,.dchj-mode{width:20px;height:20px;border-radius:7px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary,#888);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:color .15s ease,background .15s ease,transform .15s ease}
+.dchj-mode{font-size:13px}
+.dchj-more:hover,.dchj-mode:hover{color:var(--dsw-alias-label-primary,#ddd);background:rgba(255,255,255,.08)}
+.dchj-more:active,.dchj-mode:active{transform:scale(.88)}
+.dchj-more:disabled{opacity:.35;cursor:default}
 .dchj-dot{width:6px;height:6px;border-radius:999px;border:none;padding:0;cursor:pointer;position:relative;background:color-mix(in srgb, var(--dsw-alias-label-secondary,#9aa0a6) 50%, transparent);transition:width .18s cubic-bezier(.4,0,.2,1),height .18s cubic-bezier(.4,0,.2,1),background .15s ease,transform .15s ease}
 .dchj-dot:hover{transform:scale(1.5);background:var(--dsw-alias-label-primary,#ddd);z-index:20}
 .dchj-dot.dchj-active{width:6px;height:18px;background:var(--dsw-alias-accent,#4a9eff);box-shadow:0 0 10px color-mix(in srgb, var(--dsw-alias-accent,#4a9eff) 55%, transparent)}
@@ -372,7 +373,7 @@ class ChatJumperRail extends React.Component {
         disabled: loadingOlder,
         title: loadingOlder ? '正在加载全部更早消息…' : '加载全部更早消息',
         onClick: () => this.loadAllOlder(),
-      }, loadingOlder ? '…' : '↑'))
+      }, '↑'))
     }
 
     for (let i = 0; i < dots.length; i++) {
@@ -387,6 +388,8 @@ class ChatJumperRail extends React.Component {
         onMouseEnter: () => this.setState({ active: i }),
       }))
     }
+
+    children.push(React.createElement('div', { key: 'sep', className: 'dchj-sep' }))
 
     children.push(React.createElement('button', {
       key: 'mode',
