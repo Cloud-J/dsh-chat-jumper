@@ -83,6 +83,16 @@ function saveMode(mode: Mode): void {
   try { localStorage.setItem(MODE_KEY, mode) } catch {}
 }
 
+function parsePxLen(raw: any, rootFontSize: number): number {
+  if (!raw) return NaN
+  const m = /^\s*(-?\d*\.?\d+)\s*(px|rem|em)?\s*$/.exec(String(raw))
+  if (!m) return NaN
+  const n = parseFloat(m[1])
+  const unit = m[2] || 'px'
+  if (unit === 'px') return n
+  return n * rootFontSize
+}
+
 class ChatJumperRail extends React.Component {
   state: any
   sessions: any
@@ -226,10 +236,23 @@ class ChatJumperRail extends React.Component {
       root.style.right = '10px'
       return
     }
-    // 圆点列右缘贴着对话区左缘，留 CONV_GAP 间隙
-    let right = window.innerWidth - rect.left + CONV_GAP
-    // 对话区几乎占满整屏时退回页面右缘，避免圆点被挤出屏幕
-    if (rect.left < 90) right = 10
+    // 计算居中文字列的左缘（.xxx_column{max-width:var(--dsh-chat-content-width);margin:0 auto}）
+    let colLeft = rect.left
+    try {
+      const cs = getComputedStyle(scroller)
+      const padL = parseFloat(cs.paddingLeft) || 0
+      const padR = parseFloat(cs.paddingRight) || 0
+      const contentW = rect.width - padL - padR
+      const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      const colW = parsePxLen(cs.getPropertyValue('--dsh-chat-content-width'), rootFont)
+      if (isFinite(colW) && colW > 0 && colW < contentW) {
+        colLeft = rect.left + padL + (contentW - colW) / 2
+      }
+    } catch {}
+    // 圆点列右缘贴着文字列左缘，留 CONV_GAP 间隙
+    let right = window.innerWidth - colLeft + CONV_GAP
+    // 文字列几乎顶到屏幕左缘时退回页面右缘，避免圆点被挤出
+    if (colLeft < 90) right = 10
     root.style.right = `${right}px`
   }
 
