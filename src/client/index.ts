@@ -21,7 +21,8 @@ const PREVIEW_MAX = 40
 
 const CSS = `
 .dchj-root{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-.dchj-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;background:color-mix(in srgb, var(--dsw-alias-bg-base,#1e1e1e) 55%, transparent);border:none;border-radius:16px;box-shadow:none;pointer-events:auto}
+.dchj-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;background:color-mix(in srgb, var(--dsw-alias-bg-base,#1e1e1e) 55%, transparent);border:none;border-radius:16px;box-shadow:none;pointer-events:auto;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.dchj-rail::-webkit-scrollbar{display:none}
 .dchj-sep{width:12px;height:1px;border:none;background:color-mix(in srgb, var(--dsw-alias-label-secondary,#9aa0a6) 28%, transparent);margin:5px 0 3px}
 .dchj-more,.dchj-mode{width:20px;height:20px;border-radius:7px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary,#888);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:color .15s ease,background .15s ease,transform .15s ease}
 .dchj-mode{font-size:13px}
@@ -360,10 +361,35 @@ class ChatJumperRail extends React.Component {
     }
   }
 
+  /**
+   * 按圆点数量自适应尺寸：优先缩 gap，再缩点径，
+   * 保证整列不超过视口；rail 自身还有 max-height + 隐藏滚动条兜底。
+   */
+  layout() {
+    const n = Math.max(this.state.dots.length, 1)
+    const overhead = 104 // 按钮 + 分割线 + rail 上下 padding 的估算
+    const avail = Math.max(140, (typeof window !== 'undefined' ? window.innerHeight : 800) * 0.7) - overhead
+    let dot = 6
+    let gap = 6
+    if (n > 1 && n * (dot + gap) > avail) {
+      if (n * (dot + 4) <= avail) {
+        gap = 4
+      } else if (n * (dot + 2) <= avail) {
+        gap = 2
+      } else {
+        dot = 4
+        gap = 0
+        if (n * dot > avail) dot = 3
+      }
+    }
+    return { dot, gap, activeH: Math.max(dot * 2, Math.min(18, dot * 3)) }
+  }
+
   render() {
     const { dots, active, hasMore, loadingOlder, mode } = this.state
     if (dots.length === 0 && !hasMore) return null
 
+    const lay = this.layout()
     const children: any[] = []
     if (hasMore) {
       children.push(React.createElement('button', {
@@ -382,6 +408,7 @@ class ChatJumperRail extends React.Component {
         key: dot.key + '-' + i,
         type: 'button',
         className: 'dchj-dot' + (i === active ? ' dchj-active' : ''),
+        style: { width: lay.dot + 'px', height: (i === active ? lay.activeH : lay.dot) + 'px' },
         'data-tip': (i + 1) + '. ' + dot.preview,
         title: (i + 1) + '. ' + dot.preview,
         onClick: () => this.scrollToKey(dot.key),
@@ -405,7 +432,7 @@ class ChatJumperRail extends React.Component {
       'data-mode': mode,
     },
       React.createElement('style', null, CSS),
-      React.createElement('div', { className: 'dchj-rail' }, children),
+      React.createElement('div', { className: 'dchj-rail', style: { gap: lay.gap + 'px' } }, children),
     )
   }
 }
