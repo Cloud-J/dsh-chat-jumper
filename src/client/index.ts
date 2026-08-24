@@ -27,9 +27,9 @@ const CSS = `
 .dchj-more:disabled{opacity:.4;cursor:default}
 .dchj-mode{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-top:2px;transition:background .12s ease,color .12s ease}
 .dchj-mode:hover{background:#333;color:#fff}
-.dchj-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--dsw-alias-label-tertiary,#888);background:var(--dsw-alias-bg-base,#222);padding:0;cursor:pointer;position:relative;transition:transform .12s ease,background .12s ease,border-color .12s ease}
-.dchj-dot:hover{transform:scale(1.4);background:var(--dsw-alias-label-primary,#ddd);border-color:var(--dsw-alias-label-primary,#ddd);z-index:20}
-.dchj-dot.dchj-active{background:var(--dsw-alias-accent,#4a9eff);border-color:var(--dsw-alias-accent,#4a9eff);transform:scale(1.15);z-index:5}
+.dchj-dot{width:6px;height:6px;border-radius:999px;border:none;padding:0;cursor:pointer;position:relative;background:color-mix(in srgb, var(--dsw-alias-label-secondary,#9aa0a6) 50%, transparent);transition:width .18s cubic-bezier(.4,0,.2,1),height .18s cubic-bezier(.4,0,.2,1),background .15s ease,transform .15s ease}
+.dchj-dot:hover{transform:scale(1.5);background:var(--dsw-alias-label-primary,#ddd);z-index:20}
+.dchj-dot.dchj-active{width:6px;height:18px;background:var(--dsw-alias-accent,#4a9eff);box-shadow:0 0 10px color-mix(in srgb, var(--dsw-alias-accent,#4a9eff) 55%, transparent)}
 .dchj-dot::after{content:attr(data-tip);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:5px 9px;font-size:12px;line-height:1.45;white-space:normal;width:max-content;max-width:260px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .12s ease;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .dchj-dot:hover::after{opacity:1}
 @media (max-width: 720px){.dchj-root{right:4px}.dchj-rail{padding:8px 5px}}
