@@ -10,6 +10,8 @@ declare const requestAnimationFrame: any
 declare const cancelAnimationFrame: any
 declare const MutationObserver: any
 declare const require: any
+declare const window: any
+declare const localStorage: any
 
 const React = require('react')
 
@@ -23,6 +25,8 @@ const CSS = `
 .dchj-more{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .12s ease,color .12s ease}
 .dchj-more:hover{background:#333;color:#fff}
 .dchj-more:disabled{opacity:.4;cursor:default}
+.dchj-mode{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-top:2px;transition:background .12s ease,color .12s ease}
+.dchj-mode:hover{background:#333;color:#fff}
 .dchj-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--dsw-alias-label-tertiary,#888);background:var(--dsw-alias-bg-base,#222);padding:0;cursor:pointer;position:relative;transition:transform .12s ease,background .12s ease,border-color .12s ease}
 .dchj-dot:hover{transform:scale(1.4);background:var(--dsw-alias-label-primary,#ddd);border-color:var(--dsw-alias-label-primary,#ddd);z-index:20}
 .dchj-dot.dchj-active{background:var(--dsw-alias-accent,#4a9eff);border-color:var(--dsw-alias-accent,#4a9eff);transform:scale(1.15);z-index:5}
@@ -62,6 +66,23 @@ function scrollToNode(node: any): void {
   }
 }
 
+const MODE_KEY = 'dsh-chat-jumper:mode'
+const CONV_GAP = 12
+
+type Mode = 'page-right' | 'conv-left'
+
+function readSavedMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'conv-left' ? 'conv-left' : 'page-right'
+  } catch {
+    return 'page-right'
+  }
+}
+
+function saveMode(mode: Mode): void {
+  try { localStorage.setItem(MODE_KEY, mode) } catch {}
+}
+
 class ChatJumperRail extends React.Component {
   state: any
   sessions: any
@@ -72,11 +93,12 @@ class ChatJumperRail extends React.Component {
   unsubs: any[]
   sessionUnsub: any
   loadingOlder: boolean
+  rootRef: any
 
   constructor(props: any) {
     super(props)
     this.sessions = props.sessions
-    this.state = { dots: [], active: -1, hasMore: false, loadingOlder: false }
+    this.state = { dots: [], active: -1, hasMore: false, loadingOlder: false, mode: readSavedMode() }
     this.lastKey = ''
     this.raf = 0
     this.mounted = false
@@ -84,9 +106,12 @@ class ChatJumperRail extends React.Component {
     this.unsubs = []
     this.sessionUnsub = null
     this.loadingOlder = false
+    this.rootRef = null
     this.schedule = this.schedule.bind(this)
     this.scan = this.scan.bind(this)
     this.updateActive = this.updateActive.bind(this)
+    this.updatePosition = this.updatePosition.bind(this)
+    this.toggleMode = this.toggleMode.bind(this)
     this.loadOlder = this.loadOlder.bind(this)
     this.loadAllOlder = this.loadAllOlder.bind(this)
     this.scrollToKey = this.scrollToKey.bind(this)
@@ -110,8 +135,15 @@ class ChatJumperRail extends React.Component {
   componentDidMount() {
     this.mounted = true
     this.observer = new MutationObserver(this.schedule)
-    this.observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+    this.observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'width'],
+    })
     document.addEventListener('scroll', this.schedule, true)
+    window.addEventListener('resize', this.schedule)
 
     const info = this.sessions?.currentProvideInfo
     if (info?.subscribe) this.unsubs.push(info.subscribe(() => this.handleSessionChange()))
@@ -124,6 +156,7 @@ class ChatJumperRail extends React.Component {
     if (this.raf) cancelAnimationFrame(this.raf)
     if (this.observer) this.observer.disconnect()
     document.removeEventListener('scroll', this.schedule, true)
+    window.removeEventListener('resize', this.schedule)
     if (this.sessionUnsub) {
       try { this.sessionUnsub() } catch {}
       this.sessionUnsub = null
@@ -175,6 +208,38 @@ class ChatJumperRail extends React.Component {
     if (this.state.active !== idx) this.setState({ active: idx })
   }
 
+  updatePosition() {
+    const root = this.rootRef
+    if (!root) return
+    const mode: Mode = this.state.mode
+    if (mode === 'page-right') {
+      root.style.right = '10px'
+      return
+    }
+    const scroller = document.querySelector('[data-conversation-scroll]')
+    if (!scroller) {
+      root.style.right = '10px'
+      return
+    }
+    const rect = scroller.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) {
+      root.style.right = '10px'
+      return
+    }
+    // 圆点列右缘贴着对话区左缘，留 CONV_GAP 间隙
+    let right = window.innerWidth - rect.left + CONV_GAP
+    // 对话区几乎占满整屏时退回页面右缘，避免圆点被挤出屏幕
+    if (rect.left < 90) right = 10
+    root.style.right = `${right}px`
+  }
+
+  toggleMode() {
+    const next: Mode = this.state.mode === 'conv-left' ? 'page-right' : 'conv-left'
+    saveMode(next)
+    this.setState({ mode: next })
+    requestAnimationFrame(() => this.updatePosition())
+  }
+
   scan() {
     if (!this.mounted) return
     const snap = this.getSnapshot()
@@ -206,6 +271,11 @@ class ChatJumperRail extends React.Component {
       this.setState({ hasMore, loadingOlder })
     }
     this.updateActive()
+    this.updatePosition()
+  }
+
+  componentDidUpdate(_prevProps: any, prevState: any) {
+    if (prevState?.mode !== this.state.mode) this.updatePosition()
   }
 
   loadOlder() {
@@ -267,7 +337,7 @@ class ChatJumperRail extends React.Component {
   }
 
   render() {
-    const { dots, active, hasMore, loadingOlder } = this.state
+    const { dots, active, hasMore, loadingOlder, mode } = this.state
     if (dots.length === 0 && !hasMore) return null
 
     const children: any[] = []
@@ -295,7 +365,19 @@ class ChatJumperRail extends React.Component {
       }))
     }
 
-    return React.createElement('div', { className: 'dchj-root' },
+    children.push(React.createElement('button', {
+      key: 'mode',
+      type: 'button',
+      className: 'dchj-mode',
+      title: mode === 'conv-left' ? '切换到：页面最右侧' : '切换到：对话区左侧',
+      onClick: () => this.toggleMode(),
+    }, mode === 'conv-left' ? '⇥' : '⇤'))
+
+    return React.createElement('div', {
+      className: 'dchj-root',
+      ref: (el: any) => { this.rootRef = el },
+      'data-mode': mode,
+    },
       React.createElement('style', null, CSS),
       React.createElement('div', { className: 'dchj-rail' }, children),
     )
