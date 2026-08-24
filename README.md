@@ -18,10 +18,15 @@ DSH 对话圆点导航：在页面右侧显示一条纵向圆点列，每个圆�
 ### 方式 A：官方装配（推荐）
 
 ```powershell
+# 1. 安装依赖
 dsh plugin --profile web add <解压后的目录或 .tgz>
+
+# 2. 把包名加进 profile 的 bundles 列表
+#    编辑 ~/.dsh/profiles/web/package.json，在 dsh.profile.bundles 数组末尾加上：
+#    "@dsh-external/dsh-chat-jumper"
 ```
 
-然后重启 web / 刷新页面。
+然后重启 web / 刷新页面即可。
 
 ### 方式 B：dsh-super-injector
 

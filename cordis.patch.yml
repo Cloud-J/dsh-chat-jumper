@@ -1,0 +1,5 @@
+# @dsh-external/dsh-chat-jumper bundle 层：插入对话圆点导航插件行。
+- insert:
+    - id: dsh-chat-jumper
+      name: '@dsh-external/dsh-chat-jumper'
+      config: {}

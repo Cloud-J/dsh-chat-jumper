@@ -7,9 +7,25 @@
   "main": "./lib/index.js",
   "types": "./lib/types/index.d.ts",
   "files": [
-    "lib"
+    "lib",
+    "cordis.patch.yml"
   ],
   "license": "MIT",
+  "author": {
+    "name": "Cloud-J",
+    "url": "https://github.com/Cloud-J"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cloud-J/dsh-chat-jumper.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "chat-navigation",
+    "react"
+  ],
   "peerDependencies": {
     "@deepseek-ai/dsh-llm": ">=0.0.1-rc <2",
     "@deepseek-ai/dsh-tools": ">=0.0.1-rc <2",
@@ -39,6 +55,9 @@
     "./package.json": "./package.json"
   },
   "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-runtime",
