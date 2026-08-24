@@ -21,7 +21,7 @@ const PREVIEW_MAX = 40
 
 const CSS = `
 .dchj-root{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-.dchj-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:color-mix(in srgb, var(--dsw-alias-bg-base,#1e1e1e) 86%, transparent);border:1px solid var(--dsw-alias-border-l1,#333);border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:auto}
+.dchj-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;background:color-mix(in srgb, var(--dsw-alias-bg-base,#1e1e1e) 55%, transparent);border:none;border-radius:16px;box-shadow:none;pointer-events:auto}
 .dchj-more{width:18px;height:18px;border-radius:50%;border:1px solid #666;background:transparent;color:#ccc;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .12s ease,color .12s ease}
 .dchj-more:hover{background:#333;color:#fff}
 .dchj-more:disabled{opacity:.4;cursor:default}
@@ -67,7 +67,7 @@ function scrollToNode(node: any): void {
 }
 
 const MODE_KEY = 'dsh-chat-jumper:mode'
-const CONV_GAP = 12
+const CONV_GAP = 18
 
 type Mode = 'page-right' | 'conv-left'
 
