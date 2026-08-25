@@ -119,6 +119,7 @@ class ChatJumperRail extends React.Component {
     this.sessionUnsub = null
     this.loadingOlder = false
     this.rootRef = null
+    this.loadedFirstPage = false
     this.schedule = this.schedule.bind(this)
     this.scan = this.scan.bind(this)
     this.updateActive = this.updateActive.bind(this)
@@ -188,6 +189,7 @@ class ChatJumperRail extends React.Component {
   }
 
   handleSessionChange() {
+    this.loadedFirstPage = false
     this.subscribeSession()
     this.scan()
   }
@@ -330,6 +332,16 @@ class ChatJumperRail extends React.Component {
       })
   }
 
+  /** 两段式：第一次点只加载一页（≈10 条），之后每次点都加载到最早。 */
+  onMoreClick() {
+    if (!this.loadedFirstPage) {
+      this.loadedFirstPage = true
+      this.loadOlder()
+    } else {
+      this.loadAllOlder()
+    }
+  }
+
   async loadAllOlder() {
     if (this.loadingOlder || this.state.loadingOlder) return
     this.loadingOlder = true
@@ -404,14 +416,15 @@ class ChatJumperRail extends React.Component {
     const lay = this.layout()
     const children: any[] = []
     if (hasMore) {
+      const firstLoad = !this.loadedFirstPage
       children.push(React.createElement('button', {
         key: 'more',
         type: 'button',
         className: 'dchj-more',
         disabled: loadingOlder,
-        title: loadingOlder ? '正在加载全部更早消息…' : '加载全部更早消息',
-        onClick: () => this.loadAllOlder(),
-      }, '↑'))
+        title: loadingOlder ? '正在加载…' : (firstLoad ? '加载更早 10 条' : '加载全部更早消息'),
+        onClick: () => this.onMoreClick(),
+      }, firstLoad ? '↑' : '⇈'))
     }
 
     for (let i = 0; i < dots.length; i++) {
