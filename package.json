@@ -1,6 +1,6 @@
 {
   "name": "@dsh-external/dsh-chat-jumper",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "对话圆点导航：页面上纵向圆点快速跳转到用户提问位置",
   "private": true,
   "type": "module",
