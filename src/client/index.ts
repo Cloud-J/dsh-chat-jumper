@@ -110,7 +110,7 @@ class ChatJumperRail extends React.Component {
   constructor(props: any) {
     super(props)
     this.sessions = props.sessions
-    this.state = { dots: [], active: -1, hasMore: false, loadingOlder: false, mode: readSavedMode() }
+    this.state = { dots: [], active: -1, hasMore: false, loadingOlder: false, mode: readSavedMode(), visible: true }
     this.lastKey = ''
     this.raf = 0
     this.mounted = false
@@ -142,6 +142,15 @@ class ChatJumperRail extends React.Component {
 
   getSnapshot(): any {
     return this.getSession()?.getSnapshot?.() ?? null
+  }
+
+  /** 只有聊天视图（含 data-chat-anchor-key 节点）挂载时才显示圆点列；切到轨迹/上下文等标签页时隐藏。 */
+  isChatVisible() {
+    try {
+      return !!document.querySelector('[data-chat-anchor-key]')
+    } catch {
+      return false
+    }
   }
 
   componentDidMount() {
@@ -267,6 +276,8 @@ class ChatJumperRail extends React.Component {
 
   scan() {
     if (!this.mounted) return
+    const visible = this.isChatVisible()
+    if (this.state.visible !== visible) this.setState({ visible })
     const snap = this.getSnapshot()
     if (!snap) {
       if (this.state.dots.length !== 0 || this.state.hasMore) {
@@ -386,7 +397,8 @@ class ChatJumperRail extends React.Component {
   }
 
   render() {
-    const { dots, active, hasMore, loadingOlder, mode } = this.state
+    const { dots, active, hasMore, loadingOlder, mode, visible } = this.state
+    if (!visible) return null
     if (dots.length === 0 && !hasMore) return null
 
     const lay = this.layout()
